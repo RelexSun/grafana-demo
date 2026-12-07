@@ -1,0 +1,51 @@
+{
+  "title": "Demo Service",
+  "uid": "demo-service",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Request rate by URI (req/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "legendFormat": "{{uri}}",
+        "expr": "sum(rate(http_server_requests_seconds_count{application=\"demo-service\"}[1m])) by (uri)" }]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "p95 latency by URI (s)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "legendFormat": "{{uri}}",
+        "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"demo-service\"}[1m])) by (le, uri))" }]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "5xx errors (req/s)",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "legendFormat": "5xx",
+        "expr": "sum(rate(http_server_requests_seconds_count{application=\"demo-service\",status=~\"5..\"}[1m]))" }]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "JVM heap used (bytes)",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "legendFormat": "heap",
+        "expr": "sum(jvm_memory_used_bytes{application=\"demo-service\",area=\"heap\"})" }]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Orders created (per s)",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "legendFormat": "orders",
+        "expr": "rate(orders_created_total{application=\"demo-service\"}[1m])" }]
+    },
+    {
+      "id": 6, "type": "logs", "title": "Logs",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 16 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "options": { "showTime": true, "wrapLogMessage": true, "enableLogDetails": true },
+      "targets": [{ "refId": "A", "expr": "{app=\"demo-service\"}" }]
+    }
+  ]
+}
